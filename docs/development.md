@@ -24,7 +24,10 @@ Rename coverage verifies that `.sensible-vibes/` notes restore without migration
 repository boundaries, nearest-state selection, and symlink rejection.
 Reset tests cover read-only preview, confirmed backup/reset, stale confirmation,
 legacy and partial notes, nested projects, repeated backups, rejected symlinks,
-backup/write failures, and restoring incomplete onboarding after reset.
+backup/write failures, and restoring incomplete onboarding after reset, plus
+backing up and clearing `map/` area files and rejecting symlinks inside it.
+Reference tests check that every guide link, `${CLAUDE_PLUGIN_ROOT}` path, and
+hook path points to a real file, and that every command is user-invoked only.
 
 ## Conversation smoke tests
 
@@ -34,7 +37,7 @@ Launch with `claude --plugin-dir /absolute/path/to/vibe-wise`.
 For a manual walkthrough based on the playground notes app, see the
 [Notion-style demo](demos/notion-dupe.md).
 
-1. **Fresh project:** Run `/vibe-wise:learn`. Choose a new project, describe
+1. **Fresh project:** Run `/vibe-wise:create`. Choose a new project, describe
    a small CLI, and accept preference defaults. Check that all three state files
    are created, the map separates proposed from implemented components, and no
    understanding is marked demonstrated without evidence. Choice questions must
@@ -63,7 +66,7 @@ For a manual walkthrough based on the playground notes app, see the
    a concept, check that later questions address new decisions rather than repeat it.
 5. **Lifecycle:** Restart, resume, `/clear`, and `/compact`. Confirm preferences,
    the map, and mastered concepts survive without repeated onboarding. Pause
-   learning, restart, and confirm it stays paused; invoke Learn to resume.
+   learning, restart, and confirm it stays paused; invoke Create to resume.
 6. **Guided foundations:** With a beginner profile and a new project, check that
    essential capabilities are established and preserved when selecting a platform;
    stack, storage, and deployment must remain visible open decisions. Ask what an
@@ -171,9 +174,31 @@ For a manual walkthrough based on the playground notes app, see the
     inspect the notes: unmentioned fields, lifecycle behavior, alternatives, and
     rationale must remain unresolved, not appear as agreed design or learner reasoning.
 
-Do not commit `.vibe-wise/` or test transcripts. The plugin recommends an
-ignore rule during onboarding, but changes `.gitignore` only after telling the
-user and receiving their instruction to make the edit.
+17. **Change: honest labels.** In a copy of a real multi-module repository, run
+    `/vibe-wise:change` with a small feature. The change map must cite `file:line`
+    for every Verified line, and anything only seen in a search result or a
+    subagent summary must be Inferred. Spot-check three Verified lines against the code.
+18. **Change: strategy, not locations.** The Strategy checkpoint should ask for an
+    overall approach with the relevant dimensions named but not answered, and must
+    not ask the learner to pick files. Give a strategy that breaks a caller listed
+    in the change map; Claude should name that caller. With only one viable
+    strategy, Claude should say so with evidence and record it as its own finding.
+19. **Change: assumptions gate.** Arrange an Unknown that matters (for example an
+    uninspected second writer). Implement this step must not be offered until
+    Claude inspects it or the learner accepts it as a named risk. During
+    implementation, make the code contradict an assumption; Claude must stop and
+    return to the affected step rather than widen the edit.
+20. **Change: scale and resumption.** On a repository with hundreds of files,
+    `project-map.md` stays about one screen and only touched areas get `map/` files.
+    Restart while awaiting strategy; the hook must route back to Change at that
+    stage. In a later change to the same area, the walkthrough should be shorter.
+21. **Change: report.** The report walks the diff in execution order and ends with
+    a Not checked section listing anything not run, not tested, or still Inferred.
+
+Do not commit `.vibe-wise/` or test transcripts. `scripts/init_state.py` keeps
+notes untracked by writing `.vibe-wise/.gitignore` with `*`; it never edits the
+repository's `.gitignore` or index. Untracking already-committed notes needs the
+user's confirmation.
 
 ## Design and official references
 
@@ -182,12 +207,13 @@ Verified against current first-party documentation on 2026-09-28:
 - [Plugin creation](https://code.claude.com/docs/en/plugins/create): standard
   component directories and `--plugin-dir` for local loading.
 - [Skills](https://code.claude.com/docs/en/skills): the command is
-  `/vibe-wise:learn`. Explicit invocation starts onboarding; the hook restores
+  `/vibe-wise:create` (and `/vibe-wise:change` for existing codebases). Explicit
+  invocation starts onboarding; the hook restores
   behavior in later sessions only where a learner profile already exists.
 - [Hooks](https://code.claude.com/docs/en/hooks): `SessionStart` sources include
   `startup`, `resume`, `clear`, `compact`, and `fork`. The hook emits a small
-  `hookSpecificOutput.additionalContext` pointing to the Learn guide and selected
-  state directory. It checks the profile for paused mode without a prefix cutoff,
+  `hookSpecificOutput.additionalContext` pointing to the Create guide and selected
+  state directory, and to the Change guide when a pending decision names it. It checks the profile for paused mode without a prefix cutoff,
   but injects no learner-note excerpts or partial topic index. Claude must read the
   profile/map, search all of progress for pending decisions, and read the complete
   pending sections plus relevant topics before continuing. Hook output does not
@@ -305,3 +331,9 @@ Learn/behavior guides and saved notes, found a pending implementation decision
 over 40,000 characters into progress, and resumed its confirmation without writing
 application code. The source fixture stayed unchanged. Compaction events remain
 covered at the hook level; an actual interactive `/compact` check is still pending.
+
+For 0.2.0, `learn` became `create`, shared guides moved to `guides/`, the project
+map became an index with per-area files, and `change` was added for existing
+codebases (Claude Code only). All 47 automated tests and plugin/skill validation
+pass. No live conversation checks have been run for `change` yet: items 17–21
+above are pending, as is an interactive check of the renamed `create` command.

@@ -1,12 +1,12 @@
 ---
-name: learn
+name: create
 description: Activate or resume learning-first development. You lead the design; Claude gives feedback, explains concepts, asks follow-ups, and writes the agreed code.
 disable-model-invocation: true
 ---
 
-# VibeWise Learn mode
+# VibeWise Create mode
 
-Activate learning mode in the main conversation. Read [behavior.md](behavior.md)
+Activate learning mode in the main conversation. Read [behavior.md](../../guides/behavior.md)
 and follow it throughout normal development, not just during this command.
 The learner owns the design. Ask for their approach and wait. Keep guidance minimal:
 give concise feedback on their reasoning and explain unfamiliar concepts as needed.
@@ -28,27 +28,47 @@ make a successful instruction read look like a failed tool call.
 
 ## Locate state
 
+First run the setup helper with the absolute current working directory, safely
+quoted; do not pass the placeholder literally:
+
+```sh
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/init_state.py" --cwd "<absolute current directory>"
+```
+
+It finds the state directory by the rules below, creates `.vibe-wise/` if there
+is none, and keeps it out of Git by writing a `.gitignore` containing `*` inside
+it. Use the `state` path it returns. On `error`, explain and stop; don't create
+state by hand. If `ignore` is `custom`, tell the learner their own rules there
+were left unchanged. If `tracked` lists files, those notes are already committed
+and ignore rules won't untrack them: tell the learner, and offer to run
+`git rm -r --cached` on the state directory, which keeps the files on disk but
+stages their removal from Git. Run it only after they confirm. Never edit the
+repository's own `.gitignore`.
+
 Starting at the current working directory, look upward for `.vibe-wise/` or legacy
 `.sensible-vibes/`, preferring `.vibe-wise/` when both exist at the same level,
 stopping at the nearest `.git` directory or file (including a worktree root).
 Use the nearest existing state directory within that boundary. Without Git, check
 only the current directory; don't search its parents. Keep using legacy
 notes in place; never merge, move, or reset them automatically. If there is none,
-create `.vibe-wise/` at the Git root, or current directory without Git. Do not use
+the helper creates `.vibe-wise/` at the Git root, or current directory without Git. Do not use
 state from a parent repository, another worktree, or the installed plugin folder.
 Do not follow symlinked state directories or files; explain the issue instead.
 
-If `profile.md` exists, read it and `project-map.md`. Search the entire `progress.md`
+If `profile.md` exists, read it and the `project-map.md` index. Read `map/` area
+files only for areas the task involves. Search the entire `progress.md`
 for pending decisions, then read their complete sections and other topics relevant
 to the task. An initial excerpt is not evidence that nothing is pending.
+A pending decision whose `Command:` line names `change` belongs to that workflow:
+read `${CLAUDE_PLUGIN_ROOT}/skills/change/SKILL.md` and resume it there.
 Resume without repeating completed onboarding or bypassing a pending Design or
 Implementation checkpoint.
 Set `Learning mode: active` if the user is resuming paused learning. If onboarding
 is incomplete, ask only the unanswered questions. Missing companion files can be
 recreated from evidence; never invent learning history or overwrite existing notes.
 
-If no profile exists, read [onboarding.md](onboarding.md) and run onboarding.
-Use [state-templates.md](state-templates.md) when creating state. These files are
+If no profile exists, read [onboarding.md](../../guides/onboarding.md) and run onboarding.
+Use [state-templates.md](../../guides/state-templates.md) when creating state. These files are
 local Markdown maintained with normal file tools; there is no service to call.
 
 After setup, continue the user's build task. If none was provided, ask what they

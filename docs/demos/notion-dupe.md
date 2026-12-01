@@ -7,7 +7,7 @@ are paraphrased examples; Claude's wording and question order will vary.
 ## Start a fresh recording
 
 Install VibeWise using the README instructions. Open a new, empty folder in your
-terminal and start `claude`, then enter `/vibe-wise:learn`. Choose **New project**,
+terminal and start `claude`, then enter `/vibe-wise:create`. Choose **New project**,
 describe a Notion-style notes app, choose **Beginner**, then **Use defaults**.
 Stack familiarity can wait until you choose a stack. No `git init` is needed.
 

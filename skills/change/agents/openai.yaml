@@ -1,0 +1,5 @@
+interface:
+  display_name: "VibeWise Change"
+  short_description: "Claude Code only for now; use VibeWise Create in Codex"
+policy:
+  allow_implicit_invocation: false

@@ -14,6 +14,7 @@ For anyone who wants to learn as they build—whether you're an aspiring enginee
   - [Claude Code](#claude-code)
   - [Codex](#codex)
 - [What it feels like](#what-it-feels-like)
+- [Changing an existing codebase](#changing-an-existing-codebase)
 - [Make it yours](#make-it-yours)
 - [Updating](#updating)
 - [License](#license)
@@ -22,8 +23,8 @@ For anyone who wants to learn as they build—whether you're an aspiring enginee
 
 You need an up-to-date [Claude Code](https://code.claude.com/docs/en/setup) or
 [Codex](https://developers.openai.com/codex), and
-[Python 3](https://www.python.org/downloads/). In Claude Code, VibeWise uses Python
-to restore learning context and reset learning notes. In Codex, only reset needs it.
+[Python 3](https://www.python.org/downloads/). VibeWise uses Python to set up and
+reset learning notes, and in Claude Code to restore learning context.
 No extra Python packages are needed.
 
 ### Claude Code
@@ -39,10 +40,14 @@ Choose an installation scope and confirm. No marketplace setup is needed.
 Restart Claude Code in the project you want to work on, then run:
 
 ```text
-/vibe-wise:learn
+/vibe-wise:create
 ```
 
 Setup asks one question at a time. Use the arrow keys and Enter for choices; pick **Use defaults** to skip preference setup. Then ask Claude to build something. Starting fresh or joining an unfamiliar repository both work. For an existing repository, Claude first inspects the code and sketches a small system map.
+
+To make a change in an existing codebase instead, run
+`/vibe-wise:change <what you want to change>`. See
+[Changing an existing codebase](#changing-an-existing-codebase).
 
 <details>
 <summary>Alternative: install through GitHub</summary>
@@ -64,7 +69,7 @@ After it finishes, install the plugin:
 
 Enable automatic updates through `/plugin` → **Marketplaces** → **vibe-wise** →
 **Enable auto-update**. This is off by default for third-party marketplaces.
-Restart Claude Code, then run `/vibe-wise:learn` in your project.
+Restart Claude Code, then run `/vibe-wise:create` in your project.
 
 </details>
 
@@ -82,13 +87,13 @@ After it finishes, install the plugin:
 codex plugin add vibe-wise@vibe-wise
 ```
 
-Start Codex in your project and run `$vibe-wise:learn`. Run it again at the start
+Start Codex in your project and run `$vibe-wise:create`. Run it again at the start
 of each Codex session, and whenever Codex seems to have lost track of learning
 mode. It resumes from your saved notes without repeating setup. To reset, run
 `$vibe-wise:reset`. Claude Code and Codex share the same `.vibe-wise/` notes.
 
-In Codex, the commands in this guide use `$` instead of `/`: `/vibe-wise:learn`
-becomes `$vibe-wise:learn`.
+In Codex, the commands in this guide use `$` instead of `/`: `/vibe-wise:create`
+becomes `$vibe-wise:create`. `/vibe-wise:change` is Claude Code only for now.
 
 ## What it feels like
 
@@ -228,6 +233,37 @@ which checks ran with their results. Ask to dig deeper anywhere it's unclear.
 
 Small diagrams help you trace data, understand relationships, and see how the system fits together.
 
+## Changing an existing codebase
+
+`/vibe-wise:create` is for designing something yourself. In an existing codebase,
+most of the design is already there; what you need is to understand the code
+your change touches, then decide how to change it. That's `/vibe-wise:change`:
+
+```text
+/vibe-wise:change Let admins export invoices as CSV
+```
+
+1. **Clarify.** Claude restates the change and asks about anything ambiguous,
+   ending with acceptance criteria you agree on.
+2. **Change map.** Claude traces only the code involved: entry points, call path,
+   data, tests, and other callers. Each line cites `file:line` and is labeled
+   **Verified** (Claude read the code), **Inferred** (from names or patterns), or
+   **Unknown** (not inspected).
+3. **Walkthrough.** How that path works today, in the order it runs, using your
+   project's code. Areas you already know get a shorter version.
+4. **Strategy checkpoint.** You decide the overall approach: where the new
+   responsibility lives, how existing callers stay compatible, how to roll out and
+   test it. Turning that into specific edits is Claude's job.
+5. **Implementation checkpoint.** The proposed edits plus every assumption they
+   rely on, with its label. You can't approve while any assumption is Unknown:
+   Claude checks it first, or you accept it as a named risk.
+6. **Report.** A walkthrough of the diff, what was run, and what was **not**
+   checked. If the code contradicts an assumption mid-change, Claude stops and
+   tells you instead of working around it.
+
+Nothing about the codebase is presented as fact without evidence, and nothing
+outside the approved scope changes. Create and Change share the same notes.
+
 ## Make it yours
 
 Experience changes the support you get, not your ownership of decisions:
@@ -245,15 +281,15 @@ are with the stack. Checkpoint frequency—Light, Normal, or Frequent—is separ
 - “Focus on backend architecture.”
 - “Use multiple-choice questions.”
 - “Just implement this one.”
-- “Pause learning.” Resume with `/vibe-wise:learn`.
+- “Pause learning.” Resume with `/vibe-wise:create`.
 
-Preferences, learning notes, and a project map live in `.vibe-wise/` in your project. In a Git repository, that's the repository root, and VibeWise finds it from any subfolder. Without Git, it's the folder you start in, so always start from your project's top folder. Learning mode resumes in future sessions and after compaction. Add `.vibe-wise/` to your `.gitignore` to keep your notes out of Git; the plugin won't change it silently.
+Preferences, learning notes, and a project map live in `.vibe-wise/` in your project. The map stays a one-screen index of areas; detail for each area goes in `map/<area>.md` once you work there, so large projects don't load everything each session. In a Git repository, that's the repository root, and VibeWise finds it from any subfolder. Without Git, it's the folder you start in, so always start from your project's top folder. Learning mode resumes in future sessions and after compaction. VibeWise creates this folder for you and keeps it out of Git automatically: it puts a `.gitignore` containing `*` inside `.vibe-wise/`, so nothing in it is ever tracked, and your repository's own `.gitignore` is never edited. If notes were committed before, VibeWise tells you and offers to untrack them.
 
 No extra account, backend, or telemetry. Saved notes are included in the AI's context, so your normal Claude Code or Codex data settings still apply.
 
 To start learning this project from scratch, run `/vibe-wise:reset`. It shows the
 project and asks **Cancel / Reset learning**. After confirmation, it backs up your
-profile, progress, and project map inside the notes directory's `backups/` folder,
+profile, progress, project map, and area files inside the notes directory's `backups/` folder,
 then restarts onboarding. Source code and other projects stay untouched. To change
 your experience level or preferences, just tell the AI; no reset is needed.
 

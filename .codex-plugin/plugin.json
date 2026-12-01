@@ -1,6 +1,6 @@
 {
   "name": "vibe-wise",
-  "version": "0.1.44",
+  "version": "0.2.0",
   "description": "You build. AI writes. Learn how to build software while Codex writes the code.",
   "author": { "name": "Noah Kim" },
   "homepage": "https://github.com/nykooi1/vibe-wise",
@@ -19,7 +19,7 @@
     "websiteURL": "https://github.com/nykooi1/vibe-wise",
     "composerIcon": "./.claude-plugin/icon.svg",
     "logo": "./assets/vibewise-icon.png",
-    "defaultPrompt": ["$vibe-wise:learn"],
+    "defaultPrompt": ["$vibe-wise:create"],
     "screenshots": []
   }
 }

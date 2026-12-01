@@ -237,6 +237,53 @@ class ResetTests(unittest.TestCase):
         self.assertEqual(len(backups), 1)
         self.assert_originals(backups[0], originals)
 
+    def area_files(self, state):
+        (state / "map").mkdir()
+        areas = {"billing.md": b"# Area: billing\nVerified: api.py:12\n",
+                 "auth.md": b"# Area: auth\n"}
+        for name, data in areas.items():
+            (state / "map" / name).write_bytes(data)
+        return areas
+
+    def test_area_files_move_into_backup_with_notes(self):
+        state, originals = self.notes()
+        areas = self.area_files(state)
+        self.assertIn("map/billing.md", self.preview()["files"])
+        backup = Path(self.confirm()["backup"])
+        self.assert_originals(backup, originals)
+        self.assert_originals(backup / "map", areas)
+        # A fresh index must not sit beside stale area detail.
+        self.assertFalse((state / "map").exists())
+        self.assertIn("Onboarding: incomplete", (state / "profile.md").read_text())
+
+    def test_area_file_change_invalidates_confirmation(self):
+        state, originals = self.notes()
+        self.area_files(state)
+        token = self.preview()["confirmation"]
+        (state / "map" / "billing.md").write_bytes(b"# Area: billing\nedited\n")
+        with self.assertRaisesRegex(ValueError, "changed"):
+            reset_module.reset(self.project, token)
+        self.assert_originals(state, originals)
+        self.assertEqual((state / "map" / "billing.md").read_bytes(),
+                         b"# Area: billing\nedited\n")
+        self.assertFalse((state / "backups").exists())
+
+    def test_symlinked_map_or_area_file_rejected(self):
+        state, originals = self.notes()
+        outside = self.root / "outside"
+        outside.mkdir()
+        (outside / "secret.md").write_text("PRIVATE")
+        (state / "map").symlink_to(outside, target_is_directory=True)
+        with self.assertRaisesRegex(ValueError, "non-directory map"):
+            self.preview()
+        (state / "map").unlink()
+        (state / "map").mkdir()
+        (state / "map" / "linked.md").symlink_to(outside / "secret.md")
+        with self.assertRaisesRegex(ValueError, "non-regular"):
+            self.preview()
+        self.assert_originals(state, originals)
+        self.assertEqual((outside / "secret.md").read_text(), "PRIVATE")
+
 
 if __name__ == "__main__":
     unittest.main()
