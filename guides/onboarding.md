@@ -12,8 +12,8 @@ plain-text question. Open-ended answers belong in chat.
 Briefly explain: learning comes first. Ask for their approach, then give feedback,
 explain unfamiliar concepts, and ask follow-ups where needed. Their reasoning shapes
 the design; AI writes the agreed implementation. Suggestions aren't an automatic next step.
-Notes live in .vibe-wise/. Recommend ignoring that directory in Git. Don't
-change .gitignore unless requested; announce the edit first.
+Notes live in .vibe-wise/, which VibeWise keeps out of Git with its own
+`.gitignore` inside that directory; the repository's `.gitignore` is untouched.
 
 ## Project
 
@@ -25,11 +25,20 @@ folder. Wait for each answer before the next question.
   proposed; don't invent a stack or existing components.
 - **Existing:** Inspect project guidance, entry points, dependencies, storage,
   integrations, and deployment configuration. Avoid secrets and generated files.
-  Save a small evidence-based map and show a concise flow with unknowns. Then ask
+  Save an evidence-based map index of top-level areas, without area files yet,
+  and show a concise flow between areas with unknowns. Then ask
   codebase familiarity (New / A little experience / Know it well), followed by
   learning scope (Whole system / Parts we touch / A mix), in separate pickers.
 - **Known:** Ask architecture familiarity if unknown. Inspect enough to maintain
   the map, without unnecessary introductory teaching.
+
+## Change onboarding
+
+When started from the Change command, the situation is Existing: don't ask
+“What are we doing?”. Inspect the project and save the map index as described
+for Existing above, then ask codebase familiarity. Record learning scope as
+Parts we touch without asking. In the Learner questions below, skip the goal:
+the change they asked for is it. Then start the change workflow.
 
 ## Learner
 

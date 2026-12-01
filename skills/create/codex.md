@@ -3,10 +3,12 @@
 These notes adapt Claude Code tool and command names for Codex. They don't change
 the learning behavior; follow SKILL.md and its guides as written.
 
-- Commands: `/vibe-wise:learn` is `$vibe-wise:learn`; `/vibe-wise:reset` is
+- Commands: `/vibe-wise:create` is `$vibe-wise:create`; `/vibe-wise:reset` is
   `$vibe-wise:reset`.
 - Paths: `${CLAUDE_PLUGIN_ROOT}` is not expanded in Codex. The plugin root is two
-  directories above this file; guides such as behavior.md sit beside it.
+  directories above this file; shared guides such as behavior.md are in its `guides/` folder.
+- Setup helper: run `../../scripts/init_state.py`, relative to this file, by its
+  absolute path where SKILL.md uses `${CLAUDE_PLUGIN_ROOT}/scripts/init_state.py`.
 - Files: where the guides say Read or Glob, use your file-reading and search tools.
   Reading plugin guides with a shell command is fine. Check optional learner-state
   files with a conditional that succeeds when they're missing.
@@ -14,7 +16,7 @@ the learning behavior; follow SKILL.md and its guides as written.
   `request_user_input` is available, use it with the same options; otherwise ask
   one plain-text question with the options listed. Then end your turn and wait.
 - Restoration: Codex has no VibeWise session hook. Learning mode resumes when the
-  learner invokes `$vibe-wise:learn`. If context was compacted and you're unsure
+  learner invokes `$vibe-wise:create`. If context was compacted and you're unsure
   whether a decision is pending, search progress.md before acting.
 - Replies: present each checkpoint or question once, at the end of your reply,
   with its options beneath it. Don't restate it in a separate message, add a

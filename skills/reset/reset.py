@@ -42,10 +42,24 @@ def snapshot(cwd):
         if not stat.S_ISREG(mode):
             raise ValueError("Refusing to reset non-regular note: " + str(path))
         notes[name] = path.read_bytes()
+    # Area files are part of the saved map; leaving them would pair a fresh index
+    # with stale detail. Only plain files directly inside a real map/ directory.
+    area_dir = state / "map"
+    try:
+        mode = area_dir.lstat().st_mode
+    except FileNotFoundError:
+        mode = None
+    if mode is not None:
+        if not stat.S_ISDIR(mode):
+            raise ValueError("Refusing to reset non-directory map: " + str(area_dir))
+        for path in sorted(area_dir.iterdir()):
+            if not stat.S_ISREG(path.lstat().st_mode):
+                raise ValueError("Refusing to reset non-regular note: " + str(path))
+            notes["map/" + path.name] = path.read_bytes()
     # Include identity, missing files, and content so confirmation cannot drift
     # to another project or silently discard notes updated by another session.
     digest = hashlib.sha256(str(state).encode())
-    for name in FRESH:
+    for name in [*FRESH, *sorted(n for n in notes if n not in FRESH)]:
         data = notes.get(name)
         digest.update(json.dumps([name, None if data is None else data.hex()]).encode())
     return state, notes, digest.hexdigest()
@@ -78,11 +92,17 @@ def reset(cwd, confirmation=None):
     try:
         # Finish all backups and prepare replacements before touching active notes.
         for name, data in notes.items():
-            (backup / name).write_bytes(data)
+            if name in FRESH:
+                (backup / name).write_bytes(data)
         for name, text in FRESH.items():
             (backup / (".new-" + name)).write_text(text, encoding="utf-8")
         if snapshot(cwd)[2] != fingerprint:
             raise ValueError("Notes changed during backup; active notes were not reset.")
+        # Move area files first: a failure after this leaves the old index pointing
+        # at missing files, which Create rebuilds from code, rather than fresh notes
+        # next to stale area detail. The move itself is their backup.
+        if (state / "map").exists():
+            os.replace(state / "map", backup / "map")
         for name in FRESH:
             os.replace(backup / (".new-" + name), state / name)
     except (OSError, ValueError) as error:

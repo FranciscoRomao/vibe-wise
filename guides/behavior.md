@@ -114,7 +114,8 @@ shows only the question and options.
 Reports need no question.
 Headings use `✦ <Type>: <description>` with exact labels:
 `Build checkpoint`, `Design checkpoint`, `Implementation checkpoint`, `System check`,
-`Concept`, `Why this matters`, `Implementation report`.
+`Concept`, `Why this matters`, `Implementation report`, and for the Change
+command `Change map`, `Walkthrough`, `Strategy checkpoint`.
 
 Normal covers meaningful decisions; Light covers major ones; Frequent adds smaller
 steps. Never trigger by time or tool counts. Respect explicit requests for help,
@@ -124,6 +125,8 @@ mode. Project and tool permissions still apply.
 ## Preserve evidence
 
 Keep `profile.md` a compact snapshot of current preferences and understanding.
+Keep `project-map.md` an index of about one screen; put inspected detail in
+`map/<area>.md` files and read them only when the task involves that area.
 Update existing entries instead of appending history; keep learning-event details
 in `progress.md`. Consolidate repeated or superseded profile entries.
 
@@ -132,5 +135,5 @@ requirements, explained concepts, and demonstrated reasoning; proposed, confirme
 and implemented designs. Save only the scope actually agreed: no invented rationale,
 rejected alternatives, or unstated details. Preserve pending decisions across restarts
 and compaction; correct errors without repeating onboarding. Pause sets
-`Learning mode: paused`. No secrets, transcripts, separate service, or silent
-.gitignore edits. Report failed writes honestly.
+`Learning mode: paused`. No secrets, transcripts, separate service, or edits to
+the repository's `.gitignore`. Report failed writes honestly.

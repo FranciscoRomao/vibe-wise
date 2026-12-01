@@ -20,8 +20,8 @@ If you are running in Codex rather than Claude Code, first read [codex.md](codex
    python3 "${CLAUDE_PLUGIN_ROOT}/skills/reset/reset.py" --cwd "<absolute project directory>"
    ```
 
-   The helper uses Learn's project-boundary and legacy-state lookup. If it reports
-   no notes, explain there's nothing to reset and suggest `/vibe-wise:learn`.
+   The helper uses Create's project-boundary and legacy-state lookup. If it reports
+   no notes, explain there's nothing to reset and suggest `/vibe-wise:create`.
    On any error, stop and explain; don't improvise deletion commands.
 
 2. Show the returned absolute project and state paths, which notes will reset,
@@ -44,7 +44,7 @@ If you are running in Codex rather than Claude Code, first read [codex.md](codex
    reset fails, report it and any backup path; don't claim success or start onboarding.
    Never overwrite backups or fall back to resetting another state directory.
 
-4. On success, show the backup path. Read `${CLAUDE_PLUGIN_ROOT}/skills/learn/SKILL.md` and resume Learn with
+4. On success, show the backup path. Read `${CLAUDE_PLUGIN_ROOT}/skills/create/SKILL.md` and resume Create with
    the new incomplete profile. Discard pre-reset preferences, mastery, pending
    decisions, and onboarding answers; don't reconstruct them from conversation or
    backups. Inspect actual code to rebuild the map. Begin fresh onboarding with
